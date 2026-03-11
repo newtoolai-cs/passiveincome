@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TikTok Treasure</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap');
+
+  :root {
+    --bg-top: #5b1a8a;
+    --bg-bottom: #1a3a8a;
+    --card-purple: #7b2fa0;
+    --card-dark: #2a1050;
+    --red-btn: #ff2d55;
+    --red-btn-hover: #ff4d6d;
+    --yellow: #ffd700;
+    --yellow-glow: #ffaa00;
+    --green: #4cdf50;
+    --text-white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, #3a1a7a 40%, var(--bg-bottom) 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background: linear-gradient(180deg, #4a0e78 0%, #2a1060 35%, #1a2a6a 70%, #0e1e5a 100%);
+    border-radius: 48px;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 3px #1a1a2e,
+      0 0 0 6px #333,
+      0 25px 80px rgba(0,0,0,0.6),
+      inset 0 0 60px rgba(100, 50, 180, 0.15);
+  }
+
+  /* Notch */
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 130px;
+    height: 34px;
+    background: #000;
+    border-radius: 0 0 20px 20px;
+    z-index: 100;
+  }
+
+  /* Status bar */
+  .status-bar {
+    position: absolute;
+    top: 8px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 99;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .status-bar .time { margin-left: 4px; }
+  .status-bar .icons { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+  .status-bar .icons svg { width: 16px; height: 16px; fill: #fff; }
+  .battery {
+    background: #fff;
+    width: 24px;
+    height: 11px;
+    border-radius: 3px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+  }
+  .battery::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    width: 3px;
+    height: 6px;
+    background: #fff;
+    border-radius: 0 2px 2px 0;
+  }
+  .battery-fill {
+    background: #4cdf50;
+    height: 100%;
+    width: 60%;
+    border-radius: 1.5px;
+  }
+
+  /* ===== SCREEN 1: GAME ===== */
+  .screen { 
+    position: absolute; 
+    inset: 0; 
+    display: flex; 
+    flex-direction: column; 
+    transition: opacity 0.4s, transform 0.4s; 
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; transform: scale(0.96); }
+
+  .game-screen {
+    background: linear-gradient(180deg, #4a0e78 0%, #2a1060 35%, #1a2a6a 70%, #0e1e5a 100%);
+  }
+
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 56px 20px 0;
+    z-index: 10;
+  }
+
+  .coin-counter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 2.5px solid var(--yellow);
+    border-radius: 25px;
+    padding: 8px 22px 8px 12px;
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(6px);
+  }
+  .coin-icon {
+    width: 30px;
+    height: 30px;
+    background: radial-gradient(circle at 40% 35%, #ffe066, #ffaa00, #cc8800);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    color: #8B6914;
+    box-shadow: 0 2px 8px rgba(255, 170, 0, 0.5);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .coin-count {
+    font-family: 'Baloo 2', cursive;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--yellow);
+    text-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+    line-height: 1;
+  }
+
+  .claim-reward-btn {
+    background: linear-gradient(135deg, #ff3366, #ff2244);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    padding: 12px 24px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(255, 45, 85, 0.5);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .claim-reward-btn:active { transform: scale(0.95); }
+  .claim-reward-btn:hover { box-shadow: 0 6px 30px rgba(255, 45, 85, 0.7); }
+
+  .game-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .tap-text {
+    font-size: 19px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 20px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    z-index: 5;
+  }
+
+  /* Treasure Chest */
+  .chest-wrapper {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform 0.08s;
+  }
+  .chest-wrapper:active { transform: scale(0.92); }
+  .chest-wrapper.bounce {
+    animation: chestBounce 0.2s ease;
+  }
+  @keyframes chestBounce {
+    0% { transform: scale(1); }
+    40% { transform: scale(0.88); }
+    70% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  .chest {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  .chest-body {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 90px;
+    background: linear-gradient(180deg, #e85d20, #c44a15, #a03810);
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(200, 80, 20, 0.6), inset 0 -4px 8px rgba(0,0,0,0.3);
+  }
+  .chest-body::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 26px;
+    background: radial-gradient(circle, #ffe066, #ffaa00);
+    border-radius: 4px;
+    box-shadow: 0 0 15px rgba(255,170,0,0.8);
+  }
+  .chest-body::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: linear-gradient(180deg, #d4a020, #b8860b);
+    border-radius: 12px 12px 0 0;
+  }
+  .chest-lid {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 55px;
+    background: linear-gradient(180deg, #f0a030, #e08520, #c06a15);
+    border-radius: 16px 16px 4px 4px;
+    box-shadow: 0 -4px 20px rgba(240, 160, 48, 0.4);
+    transform-origin: bottom center;
+    animation: lidFloat 2.5s ease-in-out infinite;
+  }
+  @keyframes lidFloat {
+    0%, 100% { transform: translateX(-50%) rotate(0deg) translateY(0); }
+    50% { transform: translateX(-50%) rotate(-3deg) translateY(-6px); }
+  }
+  .chest-lid::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: linear-gradient(180deg, #b8860b, #8B6914);
+    border-radius: 0 0 4px 4px;
+  }
+
+  /* Chest glow */
+  .chest-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(255,170,0,0.3) 0%, transparent 70%);
+    animation: glowPulse 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  }
+
+  /* Flying coins */
+  .flying-coin {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    background: radial-gradient(circle at 40% 35%, #ffe066, #ffaa00, #cc8800);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 15;
+    box-shadow: 0 0 8px rgba(255,170,0,0.6);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8B6914;
+    font-weight: 900;
+  }
+  .flying-coin.small { width: 14px; height: 14px; font-size: 7px; }
+  .flying-coin.large { width: 28px; height: 28px; font-size: 13px; }
+
+  /* +1 float text */
+  .plus-text {
+    position: absolute;
+    font-family: 'Baloo 2', cursive;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--yellow);
+    text-shadow: 0 0 10px rgba(255,215,0,0.6), 0 2px 4px rgba(0,0,0,0.3);
+    pointer-events: none;
+    z-index: 20;
+    animation: floatUp 0.8s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+  }
+
+  /* Ambient floating coins */
+  .ambient-coin {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: radial-gradient(circle at 40% 35%, #ffe066, #ffaa00);
+    border-radius: 50%;
+    opacity: 0.4;
+    pointer-events: none;
+    animation: ambientFloat linear infinite;
+  }
+  @keyframes ambientFloat {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-500px) rotate(360deg); opacity: 0; }
+  }
+
+  .branding {
+    text-align: center;
+    padding-bottom: 80px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.25);
+    text-transform: uppercase;
+    z-index: 5;
+  }
+
+  /* Bottom nav bar */
+  .bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: rgba(60, 20, 100, 0.7);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px 8px;
+    z-index: 50;
+  }
+  .nav-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(120, 60, 180, 0.5);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    font-size: 16px;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover { background: rgba(120, 60, 180, 0.8); }
+  .url-bar {
+    flex: 1;
+    margin: 0 12px;
+    height: 34px;
+    background: rgba(120, 60, 180, 0.4);
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+  }
+
+  /* ===== MODAL OVERLAY ===== */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(4px);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+  .modal-card {
+    width: 320px;
+    background: linear-gradient(160deg, #8b35c0, #6a25a0, #5a1d90);
+    border-radius: 24px;
+    padding: 32px 28px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(139, 53, 192, 0.3);
+    transform: translateY(30px) scale(0.9);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .modal-overlay.active .modal-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: rgba(255,255,255,0.6);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.25); }
+
+  .modal-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .modal-title .emoji { font-size: 26px; vertical-align: middle; margin-right: 6px; }
+
+  .modal-coins {
+    font-family: 'Baloo 2', cursive;
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--yellow);
+    text-shadow: 0 0 20px rgba(255,215,0,0.4), 0 3px 6px rgba(0,0,0,0.3);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .modal-subtitle {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 14px 18px;
+    background: rgba(0,0,0,0.25);
+    border: 2px solid #ff2d55;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+    margin-bottom: 18px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .modal-input::placeholder { color: rgba(255,255,255,0.35); }
+  .modal-input:focus {
+    border-color: #ff4d6d;
+    box-shadow: 0 0 20px rgba(255, 45, 85, 0.3);
+  }
+
+  .modal-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #ff3366, #ff2244, #ee1133);
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 25px rgba(255, 45, 85, 0.5);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .modal-btn:active { transform: scale(0.96); }
+  .modal-btn:hover { box-shadow: 0 8px 35px rgba(255, 45, 85, 0.7); }
+
+  /* ===== CONGRATULATIONS MODAL ===== */
+  .congrats-check {
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle at 45% 40%, #5ef05e, #3ad03a, #28b828);
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 30px rgba(76, 223, 80, 0.5);
+    animation: checkPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
+  }
+  @keyframes checkPop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+  .congrats-check svg { width: 40px; height: 40px; stroke: #fff; stroke-width: 4; fill: none; }
+
+  .congrats-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 30px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .congrats-username {
+    font-family: 'Baloo 2', cursive;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--yellow);
+    margin-bottom: 10px;
+  }
+
+  .congrats-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 70;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(600px) rotate(720deg) scale(0.5); opacity: 0; }
+  }
+
+  /* Ground sparkle particles */
+  .sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 3;
+    animation: sparkleAnim 1.5s ease-out forwards;
+  }
+  @keyframes sparkleAnim {
+    0% { opacity: 0; transform: scale(0); }
+    30% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 420px) {
+    .phone-frame {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .notch { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-frame" id="phone">
+  <!-- Notch -->
+  <div class="notch"></div>
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="time">22:19</span>
+    <div class="icons">
+      <span>•••</span>
+      <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <div class="battery"><div class="battery-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div class="screen game-screen" id="gameScreen">
+    <div class="game-header">
+      <div class="coin-counter">
+        <div class="coin-icon">$</div>
+        <span class="coin-count" id="coinCount">0</span>
+      </div>
+      <button class="claim-reward-btn" id="claimBtn">Claim Reward</button>
+    </div>
+
+    <div class="game-area" id="gameArea">
+      <p class="tap-text">Tap the box to collect coins!</p>
+
+      <div class="chest-wrapper" id="chest">
+        <div class="chest-glow"></div>
+        <div class="chest">
+          <div class="chest-lid"></div>
+          <div class="chest-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="branding">TIKTOK TREASURE</div>
+  </div>
+
+  <!-- ===== CLAIM REWARD MODAL ===== -->
+  <div class="modal-overlay" id="claimModal">
+    <div class="modal-card">
+      <button class="modal-close" id="claimClose">&times;</button>
+      <div class="modal-title"><span class="emoji">🎁</span>Take Your Reward</div>
+      <div class="modal-coins" id="rewardCoins">0 Coins</div>
+      <div class="modal-subtitle">Enter your TikTok username to receive your coins</div>
+      <input type="text" class="modal-input" id="usernameInput" placeholder="@your_tiktok_username" autocomplete="off" spellcheck="false">
+      <button class="modal-btn" id="claimNowBtn">Claim Now</button>
+    </div>
+  </div>
+
+  <!-- ===== CONGRATULATIONS MODAL ===== -->
+  <div class="modal-overlay" id="congratsModal">
+    <div class="modal-card">
+      <button class="modal-close" id="congratsClose">&times;</button>
+      <div class="congrats-check">
+        <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>
+      </div>
+      <div class="congrats-title">🎉 Congratulations!</div>
+      <div class="congrats-username" id="congratsUsername">@username</div>
+      <div class="congrats-text">Your TikTok Coins reward has been submitted! You will receive your coins within 24 hours.</div>
+      <button class="modal-btn" id="awesomeBtn">Awesome!</button>
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="bottom-bar">
+    <button class="nav-btn">‹</button>
+    <div class="url-bar">t.experemental.com</div>
+    <button class="nav-btn" style="font-size:12px;">↻</button>
+    <button class="nav-btn" style="margin-left:8px;">•••</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  // State
+  let coins = 0;
+  const coinCountEl = document.getElementById('coinCount');
+  const chest = document.getElementById('chest');
+  const gameArea = document.getElementById('gameArea');
+  const phone = document.getElementById('phone');
+
+  // Claim modal
+  const claimBtn = document.getElementById('claimBtn');
+  const claimModal = document.getElementById('claimModal');
+  const claimClose = document.getElementById('claimClose');
+  const rewardCoins = document.getElementById('rewardCoins');
+  const usernameInput = document.getElementById('usernameInput');
+  const claimNowBtn = document.getElementById('claimNowBtn');
+
+  // Congrats modal
+  const congratsModal = document.getElementById('congratsModal');
+  const congratsClose = document.getElementById('congratsClose');
+  const congratsUsername = document.getElementById('congratsUsername');
+  const awesomeBtn = document.getElementById('awesomeBtn');
+
+  // Update coin display with counting animation
+  function updateCoins(val) {
+    const prev = coins;
+    coins = val;
+    let current = prev;
+    const step = Math.max(1, Math.ceil((val - prev) / 10));
+    const interval = setInterval(() => {
+      current += step;
+      if (current >= val) {
+        current = val;
+        clearInterval(interval);
+      }
+      coinCountEl.textContent = current;
+    }, 20);
+  }
+
+  // Create flying coin from chest
+  function spawnCoin(originX, originY) {
+    const coin = document.createElement('div');
+    const sizes = ['', 'small', 'large'];
+    coin.className = 'flying-coin ' + sizes[Math.floor(Math.random() * 3)];
+    coin.textContent = '$';
+    coin.style.left = originX + 'px';
+    coin.style.top = originY + 'px';
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 60 + Math.random() * 140;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance - 40;
+    const duration = 400 + Math.random() * 400;
+
+    gameArea.appendChild(coin);
+
+    coin.animate([
+      { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.4) rotate(${180 + Math.random()*360}deg)`, opacity: 0 }
+    ], { duration, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', fill: 'forwards' });
+
+    setTimeout(() => coin.remove(), duration);
+  }
+
+  // +N floating text
+  function spawnPlusText(x, y, amount) {
+    const el = document.createElement('div');
+    el.className = 'plus-text';
+    el.textContent = '+' + amount;
+    el.style.left = (x - 20) + 'px';
+    el.style.top = (y - 30) + 'px';
+    gameArea.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+
+  // Chest tap handler
+  chest.addEventListener('click', (e) => {
+    const rect = chest.getBoundingClientRect();
+    const areaRect = gameArea.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2 - areaRect.left;
+    const cy = rect.top + rect.height / 2 - areaRect.top;
+
+    // Bounce animation
+    chest.classList.remove('bounce');
+    void chest.offsetWidth;
+    chest.classList.add('bounce');
+
+    // Spawn coins
+    const numCoins = 6 + Math.floor(Math.random() * 6);
+    for (let i = 0; i < numCoins; i++) {
+      setTimeout(() => spawnCoin(cx - 11, cy - 11), i * 30);
+    }
+
+    // Add points
+    const gained = 5 + Math.floor(Math.random() * 15);
+    spawnPlusText(cx, cy, gained);
+    updateCoins(coins + gained);
+  });
+
+  // Ambient floating coins
+  function spawnAmbientCoin() {
+    const coin = document.createElement('div');
+    coin.className = 'ambient-coin';
+    coin.style.left = Math.random() * 100 + '%';
+    coin.style.bottom = '-20px';
+    coin.style.animationDuration = (4 + Math.random() * 4) + 's';
+    coin.style.animationDelay = Math.random() * 2 + 's';
+    coin.style.width = (8 + Math.random() * 12) + 'px';
+    coin.style.height = coin.style.width;
+    gameArea.appendChild(coin);
+    setTimeout(() => coin.remove(), 10000);
+  }
+  setInterval(spawnAmbientCoin, 600);
+
+  // ===== CLAIM REWARD MODAL =====
+  claimBtn.addEventListener('click', () => {
+    rewardCoins.textContent = coins + ' Coins';
+    usernameInput.value = '';
+    claimModal.classList.add('active');
+  });
+  claimClose.addEventListener('click', () => claimModal.classList.remove('active'));
+
+  claimNowBtn.addEventListener('click', () => {
+    const username = usernameInput.value.trim();
+    if (!username) {
+      usernameInput.style.borderColor = '#ff6666';
+      usernameInput.animate([
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(6px)' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(4px)' },
+        { transform: 'translateX(0)' },
+      ], { duration: 300 });
+      return;
+    }
+    usernameInput.style.borderColor = '#ff2d55';
+
+    // Show congrats
+    claimModal.classList.remove('active');
+    congratsUsername.textContent = '@' + username.replace(/^@/, '');
+    setTimeout(() => {
+      congratsModal.classList.add('active');
+      launchConfetti();
+    }, 300);
+  });
+
+  // ===== CONGRATS MODAL =====
+  congratsClose.addEventListener('click', () => {
+    congratsModal.classList.remove('active');
+    resetGame();
+  });
+  awesomeBtn.addEventListener('click', () => {
+    congratsModal.classList.remove('active');
+    resetGame();
+  });
+
+  function resetGame() {
+    coins = 0;
+    coinCountEl.textContent = '0';
+  }
+
+  // Confetti
+  function launchConfetti() {
+    const colors = ['#ff2d55', '#ffd700', '#4cdf50', '#00d4ff', '#ff6b6b', '#c77dff', '#fff', '#ff9500'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.top = '-10px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.width = (4 + Math.random() * 8) + 'px';
+        piece.style.height = (4 + Math.random() * 8) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+        phone.appendChild(piece);
+        setTimeout(() => piece.remove(), 5000);
+      }, i * 40);
+    }
+  }
+
+  // Start with some coins for realism
+  setTimeout(() => updateCoins(12), 500);
+})();
+</script>
+</body>
+</html>
